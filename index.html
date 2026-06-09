@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ascend Interactive Demo — Launch Mobility</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- HubSpot Tracking — page views + contact identification (portal 4196702) -->
+  <script type="text/javascript" id="hs-script-loader" async defer src="https://js-na2.hs-scripts.com/4196702.js"></script>
+
+  <style>
+    /* ============================================================
+       RESET & TOKENS
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:        #1B2B6B;
+      --navy-dark:   #131E4E;
+      --navy-deep:   #0D1538;
+      --blue:        #2563EB;
+      --blue-light:  #EEF2FF;
+      --blue-mid:    #DBEAFE;
+      --green:       #10B981;
+      --green-dark:  #0da374;
+      --gray-50:     #F9FAFB;
+      --gray-100:    #F3F4F6;
+      --gray-200:    #E5E7EB;
+      --gray-300:    #D1D5DB;
+      --gray-400:    #9CA3AF;
+      --gray-600:    #4B5563;
+      --gray-700:    #374151;
+      --gray-800:    #1F2937;
+      --white:       #FFFFFF;
+      --shadow-sm:   0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md:   0 4px 16px rgba(0,0,0,0.10);
+      --shadow-lg:   0 24px 80px rgba(0,0,0,0.45);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--navy-deep);
+      color: var(--gray-800);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ============================================================
+       GATE — full-screen lead capture
+    ============================================================ */
+    #gate {
+      position: fixed; inset: 0; z-index: 300;
+      background: linear-gradient(145deg, #06091C 0%, #0D1538 40%, #1B2B6B 100%);
+      display: flex; align-items: center; justify-content: center;
+      padding: 32px 24px;
+      overflow-y: auto;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #gate.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .gate-wrap {
+      display: flex;
+      align-items: center;
+      gap: 80px;
+      max-width: 1000px;
+      width: 100%;
+    }
+
+    /* ── Gate hero (left) ── */
+    .gate-hero {
+      flex: 1;
+      color: var(--white);
+      min-width: 0;
+    }
+
+    .lm-logo {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 36px;
+    }
+    .lm-wordmark {
+      font-size: 13px; font-weight: 800; color: var(--white);
+      letter-spacing: 2.5px; line-height: 1;
+    }
+    .lm-wordmark small {
+      display: block; font-size: 8px; font-weight: 500;
+      letter-spacing: 5px; margin-top: 4px;
+      color: rgba(255,255,255,0.45);
+    }
+
+    .gate-eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+    .gate-eyebrow-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px rgba(16,185,129,0.7);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .gate-hero h1 {
+      font-size: 44px; font-weight: 800; line-height: 1.12;
+      letter-spacing: -0.8px; margin-bottom: 18px;
+      color: var(--white);
+    }
+    .gate-hero h1 .highlight {
+      background: linear-gradient(90deg, #60A5FA, #93C5FD);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .gate-hero p {
+      font-size: 16px; color: rgba(255,255,255,0.65);
+      line-height: 1.8; margin-bottom: 36px;
+      max-width: 420px;
+    }
+
+    .gate-proof {
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .gate-proof-item {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: rgba(255,255,255,0.75);
+    }
+    .proof-check {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: rgba(16,185,129,0.15);
+      border: 1px solid rgba(16,185,129,0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--green); flex-shrink: 0;
+    }
+
+    /* ── Gate form card (right) ── */
+    .gate-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 400px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .gate-card-eyebrow {
+      font-size: 10px; font-weight: 700; color: var(--blue);
+      text-transform: uppercase; letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .gate-card h2 {
+      font-size: 22px; font-weight: 800; color: var(--navy);
+      margin-bottom: 6px; line-height: 1.25;
+    }
+    .gate-card .card-sub {
+      font-size: 14px; color: var(--gray-600);
+      line-height: 1.65; margin-bottom: 24px;
+    }
+
+    /* HubSpot form style overrides — match LM brand */
+    #hs-form-container .hs-form fieldset { max-width: 100% !important; }
+    #hs-form-container .hs-form .form-columns-1,
+    #hs-form-container .hs-form .form-columns-2 { float: none !important; width: 100% !important; }
+    #hs-form-container .hs-form .input { margin-right: 0 !important; }
+    #hs-form-container .hs-form .field,
+    #hs-form-container .hs-form .hs-form-field { margin-bottom: 14px !important; }
+
+    #hs-form-container .hs-form label {
+      display: block !important;
+      font-family: 'Inter', sans-serif !important;
+      font-size: 11px !important; font-weight: 700 !important;
+      color: var(--gray-800) !important;
+      text-transform: uppercase !important; letter-spacing: 0.5px !important;
+      margin-bottom: 5px !important;
+    }
+    #hs-form-container .hs-form .hs-field-desc { display: none !important; }
+
+    #hs-form-container .hs-form input[type="text"],
+    #hs-form-container .hs-form input[type="email"],
+    #hs-form-container .hs-form input[type="tel"] {
+      width: 100% !important;
+      padding: 11px 14px !important;
+      border: 1.5px solid var(--gray-200) !important;
+      border-radius: 9px !important;
+      font-family: 'Inter', sans-serif !important;
+      font-size: 14px !important;
+      color: var(--gray-800) !important;
+      background: var(--gray-50) !important;
+      outline: none !important;
+      box-shadow: none !important;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s !important;
+      -webkit-appearance: none; appearance: none;
+    }
+    #hs-form-container .hs-form input[type="text"]:focus,
+    #hs-form-container .hs-form input[type="email"]:focus,
+    #hs-form-container .hs-form input[type="tel"]:focus {
+      border-color: var(--blue) !important;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1) !important;
+      background: var(--white) !important;
+    }
+
+    #hs-form-container .hs-form .hs-button,
+    #hs-form-container .hs-form input[type="submit"] {
+      width: 100% !important;
+      padding: 13px !important;
+      background: var(--navy) !important;
+      color: white !important;
+      font-family: 'Inter', sans-serif !important;
+      font-size: 14px !important; font-weight: 700 !important;
+      border: none !important; border-radius: 9px !important;
+      cursor: pointer !important;
+      transition: background 0.2s, transform 0.1s !important;
+      letter-spacing: 0.3px !important;
+      margin-top: 6px !important;
+    }
+    #hs-form-container .hs-form .hs-button:hover,
+    #hs-form-container .hs-form input[type="submit"]:hover {
+      background: var(--navy-dark) !important;
+    }
+    #hs-form-container .hs-form .hs-button:active,
+    #hs-form-container .hs-form input[type="submit"]:active {
+      transform: scale(0.985) !important;
+    }
+
+    #hs-form-container .hs-form .hs-error-msgs {
+      list-style: none !important; margin: 4px 0 0 !important; padding: 0 !important;
+    }
+    #hs-form-container .hs-form .hs-error-msgs label {
+      font-size: 11px !important; color: #DC2626 !important;
+      text-transform: none !important; letter-spacing: 0 !important;
+      font-weight: 500 !important;
+    }
+    #hs-form-container .submitted-message {
+      text-align: center; padding: 20px 0;
+      font-size: 15px; font-weight: 600; color: var(--navy);
+    }
+
+    /* Loading fallback for when HubSpot form isn't configured */
+    .hs-form-loading {
+      display: flex; align-items: center; justify-content: center;
+      padding: 32px 0; color: var(--gray-400); font-size: 13px; gap: 8px;
+    }
+    .hs-form-spinner {
+      width: 16px; height: 16px; border: 2px solid var(--gray-200);
+      border-top-color: var(--blue); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hs-form-error {
+      background: #FEF2F2; border: 1px solid #FCA5A5; color: #DC2626;
+      padding: 12px 16px; border-radius: 9px;
+      font-size: 13px; line-height: 1.6;
+    }
+    .hs-form-error a { color: #DC2626; font-weight: 600; }
+
+    .gate-privacy {
+      font-size: 11px; color: var(--gray-400);
+      text-align: center; margin-top: 14px; line-height: 1.5;
+    }
+
+    /* ============================================================
+       DEMO LAYOUT
+    ============================================================ */
+    #demo {
+      display: none;
+      height: 100vh;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #demo.visible { display: flex; }
+
+    /* ── Demo header ── */
+    .demo-header {
+      height: 58px;
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .demo-header-left { display: flex; align-items: center; gap: 16px; }
+
+    .demo-logo { display: flex; align-items: center; gap: 8px; }
+    .demo-wordmark {
+      font-size: 11px; font-weight: 800; color: var(--navy);
+      letter-spacing: 2px; line-height: 1;
+    }
+    .demo-wordmark small {
+      display: block; font-size: 7px; font-weight: 500;
+      letter-spacing: 4px; margin-top: 3px; color: var(--gray-400);
+    }
+
+    .header-divider { width: 1px; height: 22px; background: var(--gray-200); }
+
+    .header-step-name {
+      font-size: 12px; font-weight: 600; color: var(--gray-600);
+    }
+
+    .demo-header-right {
+      font-size: 12px; color: var(--gray-400);
+    }
+
+    /* ── Main content ── */
+    .demo-main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Figma prototype panel */
+    .figma-panel {
+      flex: 1;
+      min-width: 0;
+      background: #111827;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #figma-iframe {
+      width: 100%; height: 100%;
+      border: none; display: block;
+      transition: opacity 0.4s ease;
+    }
+
+    .figma-overlay-hint {
+      position: absolute;
+      bottom: 18px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(8px);
+      color: rgba(255,255,255,0.85);
+      font-size: 11px; font-weight: 500;
+      padding: 7px 16px;
+      border-radius: 20px;
+      pointer-events: none;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: opacity 0.5s ease;
+    }
+
+    .figma-loader {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; color: rgba(255,255,255,0.5); font-size: 13px;
+      pointer-events: none;
+    }
+    .figma-loader-spinner {
+      width: 32px; height: 32px;
+      border: 2px solid rgba(255,255,255,0.1);
+      border-top-color: rgba(255,255,255,0.5);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    /* ── Step guide sidebar ── */
+    .guide-sidebar {
+      width: 360px;
+      flex-shrink: 0;
+      background: var(--gray-50);
+      border-left: 1px solid var(--gray-200);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .guide-top {
+      padding: 18px 20px 14px;
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      flex-shrink: 0;
+    }
+    .guide-top-title {
+      font-size: 13px; font-weight: 700; color: var(--navy);
+      margin-bottom: 10px;
+    }
+    .guide-progress-track {
+      height: 4px; background: var(--gray-200); border-radius: 4px; overflow: hidden;
+    }
+    .guide-progress-fill {
+      height: 100%; background: var(--navy); border-radius: 4px;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .guide-progress-meta {
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: var(--gray-400); margin-top: 6px;
+    }
+
+    /* Step list */
+    .guide-hint {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin: 0 10px 6px;
+      padding: 8px 10px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 7px;
+      font-size: 11.5px;
+      color: #1E40AF;
+      line-height: 1.5;
+    }
+    .guide-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--gray-200) transparent;
+    }
+    .guide-list::-webkit-scrollbar { width: 4px; }
+    .guide-list::-webkit-scrollbar-thumb {
+      background: var(--gray-300); border-radius: 4px;
+    }
+
+    .step-card {
+      border-radius: 11px;
+      overflow: hidden;
+      margin-bottom: 6px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+    }
+    .step-card:hover:not(.active) {
+      border-color: var(--gray-200);
+      background: var(--white);
+    }
+    .step-card.active {
+      border-color: var(--navy);
+      background: var(--white);
+      box-shadow: 0 4px 16px rgba(27,43,107,0.10);
+    }
+    .step-card.done .step-num {
+      background: var(--green) !important;
+      color: var(--white) !important;
+      border-color: var(--green) !important;
+    }
+
+    .step-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 13px;
+    }
+
+    .step-num {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 1.5px solid var(--gray-300);
+      background: var(--gray-100);
+      color: var(--gray-400);
+      font-size: 10px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .step-card.active .step-num {
+      background: var(--navy); color: var(--white); border-color: var(--navy);
+    }
+
+    .step-row-text { flex: 1; min-width: 0; }
+    .step-sublabel {
+      font-size: 10px; font-weight: 600; color: var(--gray-400);
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 1px;
+    }
+    .step-card.active .step-sublabel { color: var(--blue); }
+    .step-title {
+      font-size: 13px; font-weight: 700; color: var(--gray-700);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .step-card.active .step-title { color: var(--navy); }
+
+    .step-chevron {
+      font-size: 9px; color: var(--gray-300);
+      flex-shrink: 0; transition: transform 0.2s, color 0.2s;
+    }
+    .step-card.active .step-chevron {
+      transform: rotate(90deg); color: var(--navy);
+    }
+
+    /* Expanded body */
+    .step-body {
+      display: none;
+      padding: 0 13px 13px;
+    }
+    .step-card.active .step-body { display: block; }
+
+    .step-desc {
+      font-size: 12.5px; color: var(--gray-600);
+      line-height: 1.7; margin-bottom: 12px;
+    }
+
+    .step-cta-hint {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--blue-light); color: var(--blue);
+      font-size: 11px; font-weight: 600;
+      padding: 5px 11px; border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .step-bullets { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .step-bullet {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-size: 12px; color: var(--gray-700); line-height: 1.55;
+    }
+    .bullet-icon {
+      width: 16px; height: 16px; border-radius: 4px;
+      background: var(--blue-light); color: var(--blue);
+      font-size: 8px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+
+    /* ── Guide footer ── */
+    .guide-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--gray-200);
+      background: var(--white);
+      display: flex; gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-prev {
+      padding: 10px 16px;
+      background: transparent;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px; font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .btn-prev:hover:not(:disabled) { border-color: var(--navy); color: var(--navy); }
+    .btn-prev:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-next {
+      flex: 1;
+      padding: 10px;
+      background: var(--navy); color: white;
+      border: none; border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px; font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-next:hover { background: var(--navy-dark); }
+    .btn-next.is-cta { background: var(--green); }
+    .btn-next.is-cta:hover { background: var(--green-dark); }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 960px) {
+      .gate-wrap { flex-direction: column; gap: 44px; align-items: stretch; }
+      .gate-hero h1 { font-size: 34px; }
+      .gate-hero p { max-width: 100%; }
+      .gate-card { max-width: 100%; }
+      .guide-sidebar { width: 320px; }
+    }
+
+    @media (max-width: 720px) {
+      .demo-main { flex-direction: column; }
+      .figma-panel { flex: none; height: 50vh; }
+      .guide-sidebar { width: 100%; flex: 1; border-left: none; border-top: 1px solid var(--gray-200); }
+      .header-step-name { display: none; }
+      .header-divider { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      #gate { padding: 20px 16px; }
+      .gate-hero h1 { font-size: 28px; }
+      .gate-card { padding: 30px 22px; }
+    }
+    /* ── Custom gate form ── */
+    .gf-row { margin-bottom: 14px; }
+    .gf-label {
+      display: block; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--gray-800); margin-bottom: 5px;
+    }
+    .gf-input {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid var(--gray-200); border-radius: 9px;
+      font-size: 14px; font-family: 'Inter', sans-serif;
+      color: var(--gray-800); background: var(--gray-50);
+      outline: none; transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      -webkit-appearance: none; appearance: none;
+    }
+    .gf-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      background: var(--white);
+    }
+    .gf-err {
+      display: none; background: #FEF2F2; border: 1px solid #FCA5A5;
+      color: #DC2626; padding: 10px 12px; border-radius: 8px;
+      font-size: 12px; margin-bottom: 12px; line-height: 1.5;
+    }
+    .gf-btn {
+      width: 100%; padding: 13px;
+      background: var(--navy); color: white;
+      font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 700;
+      border: none; border-radius: 9px; cursor: pointer;
+      transition: background 0.2s, transform 0.1s; letter-spacing: 0.3px;
+      margin-top: 4px;
+    }
+    .gf-btn:hover { background: var(--navy-dark); }
+    .gf-btn:active { transform: scale(0.985); }
+    .gf-btn:disabled { background: var(--gray-400); cursor: not-allowed; transform: none; }
+  </style>
+</head>
+<body>
+
+<!-- =====================================================================
+     GATE — Lead capture (HubSpot form)
+====================================================================== -->
+<div id="gate">
+  <div class="gate-wrap">
+
+    <!-- Left: hero copy -->
+    <div class="gate-hero">
+
+      <div class="lm-logo">
+        <img src="lm-logo.png" alt="Launch Mobility" height="52">
+      </div>
+
+      <div class="gate-eyebrow">
+        <div class="gate-eyebrow-dot"></div>
+        Interactive demo · Live prototype
+      </div>
+
+      <h1>See <span class="highlight">Ascend</span><br>in action</h1>
+
+      <p>A hands-on walkthrough of the Ascend fleet management platform — from booking to keyless vehicle access, in under 5 minutes.</p>
+
+      <div class="gate-proof">
+        <div class="gate-proof-item">
+          <div class="proof-check">✓</div>
+          Live, clickable Figma prototype — the real product flow
+        </div>
+        <div class="gate-proof-item">
+          <div class="proof-check">✓</div>
+          9-step guided tour with explainer text at each stage
+        </div>
+        <div class="gate-proof-item">
+          <div class="proof-check">✓</div>
+          No download or install — runs entirely in your browser
+        </div>
+        <div class="gate-proof-item">
+          <div class="proof-check">✓</div>
+          Covers booking, check-in, keyless access, and check-out
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right: form card -->
+    <div class="gate-card">
+      <div class="gate-card-eyebrow">Free demo</div>
+      <h2>Start the walkthrough</h2>
+      <p class="card-sub">Enter your details to unlock the interactive demo.</p>
+
+      <form id="gate-form" novalidate>
+        <div class="gf-row">
+          <label class="gf-label" for="gf-name">Full Name</label>
+          <input class="gf-input" type="text" id="gf-name" placeholder="Jane Smith" autocomplete="name" required>
+        </div>
+        <div class="gf-row">
+          <label class="gf-label" for="gf-email">Work Email</label>
+          <input class="gf-input" type="email" id="gf-email" placeholder="jane@yourorg.com" autocomplete="email" required>
+        </div>
+        <div class="gf-row">
+          <label class="gf-label" for="gf-company">Company / Organization</label>
+          <input class="gf-input" type="text" id="gf-company" placeholder="City of Springfield" autocomplete="organization" required>
+        </div>
+        <div id="gf-err" class="gf-err"></div>
+        <button class="gf-btn" type="submit" id="gf-submit">Start the Demo &rarr;</button>
+      </form>
+
+      <p class="gate-privacy">We'll only use your info to follow up on your demo experience. No spam, ever.</p>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- =====================================================================
+     DEMO — Figma prototype + guided sidebar
+====================================================================== -->
+<div id="demo">
+
+  <header class="demo-header">
+    <div class="demo-header-left">
+      <div class="demo-logo">
+        <img src="lm-logo.png" alt="Launch Mobility" height="30"
+             style="filter: brightness(0) saturate(100%) invert(14%) sepia(65%) saturate(900%) hue-rotate(210deg) brightness(95%); width: auto;">
+      </div>
+      <div class="header-divider"></div>
+      <span class="header-step-name" id="header-step-label">Step 1 of 9 — Welcome</span>
+    </div>
+    <span class="demo-header-right" id="demo-greeting">Use the guide on the right to follow along</span>
+  </header>
+
+  <div class="demo-main">
+
+    <!-- Figma prototype -->
+    <div class="figma-panel" id="figma-panel">
+      <div class="figma-loader" id="figma-loader">
+        <div class="figma-loader-spinner"></div>
+        Loading prototype…
+      </div>
+      <iframe
+        id="figma-iframe"
+        title="Ascend Interactive Prototype"
+        allowfullscreen
+        allow="fullscreen"
+        style="opacity:0"
+      ></iframe>
+      <div class="figma-overlay-hint" id="figma-hint">
+        Click or tap inside the prototype to interact &nbsp;↗
+      </div>
+    </div>
+
+    <!-- Step guide sidebar -->
+    <aside class="guide-sidebar">
+
+      <div class="guide-top">
+        <div class="guide-top-title">Guided Walkthrough</div>
+        <div class="guide-progress-track">
+          <div class="guide-progress-fill" id="guide-progress" style="width: 11.1%"></div>
+        </div>
+        <div class="guide-progress-meta">
+          <span id="guide-step-label">Step 1 of 9</span>
+          <span id="guide-pct">11%</span>
+        </div>
+      </div>
+
+      <div class="guide-hint">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;margin-top:1px"><circle cx="8" cy="8" r="7.5" stroke="currentColor" stroke-width="1.2"/><rect x="7.25" y="6.5" width="1.5" height="5" rx=".75" fill="currentColor"/><circle cx="8" cy="4.75" r=".85" fill="currentColor"/></svg>
+        Explore each screen, then click <strong>Next step</strong> to continue.
+      </div>
+
+      <div class="guide-list" id="guide-list">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="guide-footer">
+        <button class="btn-prev" id="btn-prev" onclick="go(cur - 1)" disabled>← Back</button>
+        <button class="btn-next" id="btn-next" onclick="go(cur + 1)">Next step →</button>
+      </div>
+
+    </aside>
+
+  </div>
+</div>
+
+
+<script>
+/* =====================================================================
+   STEP DATA
+===================================================================== */
+const STEPS = [
+  {
+    label: 'Login',
+    title: 'Welcome to Ascend',
+    hint: 'Tap "Get Started" or "Sign In" in the prototype to begin',
+    desc: 'This is where the experience starts. Ascend uses your organization\'s existing credentials — no new account, no IT ticket, no friction. Employees sign in and are in the app in seconds.',
+    bullets: [
+      'Single sign-on with your organization\'s existing credentials',
+      'Role-based access: drivers, managers, and admins each see what they need',
+      'Available on iOS and Android — or interact right here in your browser'
+    ]
+  },
+  {
+    label: 'Home',
+    title: 'Your fleet, one tap away',
+    hint: 'Explore the home screen — tap any card or button to navigate',
+    desc: 'After signing in, employees land on a clean Home screen. Available vehicles, upcoming reservations, and support are surfaced at a glance — no training required, no manual to read.',
+    bullets: [
+      'Real-time fleet availability shown front and center',
+      'Quick-access cards for active reservations and trip history',
+      'In-app support and FAQ — no calls, no emails to dispatch'
+    ]
+  },
+  {
+    label: 'Search',
+    title: 'Find the right vehicle',
+    hint: 'Tap the search or booking button to start a reservation',
+    desc: 'Tap to begin a search. Employees choose their booking type, pick-up and drop-off times, and preferred location. Ascend checks availability across every connected fleet site in real time.',
+    bullets: [
+      'Flexible booking windows — hourly, daily, or multi-day',
+      'Real-time availability across all fleet locations simultaneously',
+      'Location-aware: surfaces the closest available vehicles first'
+    ]
+  },
+  {
+    label: 'Available Vehicles',
+    title: 'Browse the fleet',
+    hint: 'Scroll through the results and tap a vehicle to select it',
+    desc: 'Matching vehicles populate instantly, sorted by proximity and availability. Each card shows the vehicle name, pick-up location, and timing — everything needed to make a fast, informed choice.',
+    bullets: [
+      'Live inventory only — zero double-bookings, guaranteed',
+      'Multiple fleet locations consolidated in a single view',
+      'Vehicle details, photos, and pick-up address on each card'
+    ]
+  },
+  {
+    label: 'Confirm Reservation',
+    title: 'Review and confirm',
+    hint: 'Tap "Confirm" or "Reserve" to complete the booking',
+    desc: 'Before committing, employees see the full booking summary — vehicle, pick-up and drop-off times, and location. One tap confirms the reservation and notifies the fleet manager in real time.',
+    bullets: [
+      'Full booking summary shown before confirming — no surprises',
+      'Instant reservation with zero admin overhead or approval delays',
+      'Consent for terms and GPS data built directly into the flow'
+    ]
+  },
+  {
+    label: 'Confirmed',
+    title: 'You\'re all set',
+    hint: 'Booking is confirmed — continue through the prototype',
+    desc: 'The reservation is locked in and immediately visible to fleet managers on their dashboard. The employee gets a confirmation with a reference number and everything they need for their trip.',
+    bullets: [
+      'Instant confirmation screen with booking reference number',
+      'One-tap calendar integration to add the trip to their schedule',
+      'Fleet managers see all active and upcoming reservations in real time'
+    ]
+  },
+  {
+    label: 'Check In',
+    title: 'Start the trip',
+    hint: 'Tap "Check In" when it\'s time to pick up the vehicle',
+    desc: 'At pickup time, the employee checks in directly from the app. GPS verifies location and booking validity automatically — no key handoff, no paperwork, no front-desk coordination required.',
+    bullets: [
+      'GPS-verified check-in at the designated pick-up location',
+      'Built-in pre-trip vehicle condition checklist before departure',
+      'Successful check-in instantly activates the employee\'s virtual key'
+    ]
+  },
+  {
+    label: 'Keyless Access',
+    title: 'No key needed',
+    hint: 'Tap the lock/unlock button to access the vehicle',
+    desc: 'Ascend uses virtual key technology to lock and unlock the vehicle directly from the app. Access is tied to the booking window and expires automatically at the scheduled drop-off time — no physical key ever changes hands.',
+    bullets: [
+      'Tap to unlock — no physical key, key fob, or front desk visit',
+      'Access window automatically expires at the booking end time',
+      'Remote lock from anywhere for added security and peace of mind'
+    ]
+  },
+  {
+    label: 'Check Out',
+    title: 'Return and close the trip',
+    hint: 'Tap "Check Out" to complete the trip and return the vehicle',
+    desc: 'When the employee returns the vehicle, a guided check-out flow walks them through condition reporting and return confirmation. Trip data is logged automatically and the vehicle is available for the next booking within seconds.',
+    bullets: [
+      'Guided return checklist keeps the fleet in top condition',
+      'Mileage, duration, and condition notes captured automatically',
+      'Vehicle re-enters the available pool the instant check-out is complete'
+    ]
+  }
+];
+
+/* =====================================================================
+   STATE
+===================================================================== */
+var cur = 1; // var (not let) so inline onclick="go(cur±1)" can read it as a global
+
+/* =====================================================================
+   RENDER
+===================================================================== */
+function renderList() {
+  const container = document.getElementById('guide-list');
+  container.innerHTML = STEPS.map((s, i) => {
+    const isActive = i === cur;
+    const isDone = i < cur;
+    return `
+      <div
+        class="step-card${isActive ? ' active' : ''}${isDone ? ' done' : ''}"
+        onclick="go(${i})"
+        id="sc-${i}"
+        role="button"
+        aria-expanded="${isActive}"
+        tabindex="0"
+      >
+        <div class="step-row">
+          <div class="step-num">${isDone ? '✓' : i + 1}</div>
+          <div class="step-row-text">
+            <div class="step-sublabel">Step ${i + 1} of ${STEPS.length}</div>
+            <div class="step-title">${s.title}</div>
+          </div>
+          <div class="step-chevron">▶</div>
+        </div>
+        <div class="step-body">
+          <div class="step-cta-hint">
+            <span>↗</span>${s.hint}
+          </div>
+          <p class="step-desc">${s.desc}</p>
+          <ul class="step-bullets">
+            ${s.bullets.map(b => `
+              <li class="step-bullet">
+                <div class="bullet-icon">✓</div>
+                <span>${b}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateUI() {
+  const pct = Math.round((cur + 1) / STEPS.length * 100);
+  const s = STEPS[cur];
+
+  document.getElementById('guide-progress').style.width = pct + '%';
+  document.getElementById('guide-step-label').textContent = `Step ${cur + 1} of ${STEPS.length}`;
+  document.getElementById('guide-pct').textContent = pct + '%';
+  document.getElementById('header-step-label').textContent =
+    `Step ${cur + 1} of ${STEPS.length} — ${s.label}`;
+
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  btnPrev.disabled = cur === 0;
+
+  if (cur === STEPS.length - 1) {
+    btnNext.textContent = 'Request a Live Demo →';
+    btnNext.classList.add('is-cta');
+  } else {
+    btnNext.textContent = 'Next step →';
+    btnNext.classList.remove('is-cta');
+  }
+}
+
+function go(n) {
+  if (n >= STEPS.length) { requestDemo(); return; }
+  if (n < 0) return;
+  cur = n;
+  renderList();
+  updateUI();
+  // Scroll active card into view
+  requestAnimationFrame(() => {
+    const card = document.getElementById(`sc-${n}`);
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+}
+
+function requestDemo() {
+  window.open('https://www.launchmobility.com/meet', '_blank');
+}
+
+/* =====================================================================
+   LAUNCH DEMO
+===================================================================== */
+function launchDemo(firstName) {
+  // Hide gate
+  document.getElementById('gate').classList.add('hidden');
+
+  // Show demo
+  const demo = document.getElementById('demo');
+  demo.classList.add('visible');
+
+  // Personalized greeting
+  if (firstName) {
+    document.getElementById('demo-greeting').textContent =
+      `Welcome, ${firstName}! Follow the guide as you click through.`;
+  }
+
+  // Load Figma prototype now (deferred to save bandwidth before gate clears).
+  // Uses the canonical embed.figma.com domain from Figma's own "Share → Embed"
+  // button — more reliable than the legacy figma.com/embed?url= wrapper.
+  // NOTE: the Figma file must be set to "Anyone with the link can view"
+  // or viewers will hit Figma's own login gate regardless of this URL.
+  const embedSrc =
+    'https://embed.figma.com/proto/wD7MB3leUBiYvni07t5I3w/LM-Master---Flows' +
+    '?node-id=26974-11699&p=f&scaling=scale-down&content-scaling=fixed' +
+    '&page-id=26974%3A11160&starting-point-node-id=26974%3A11699&embed-host=share';
+
+  const iframe = document.getElementById('figma-iframe');
+
+  function clearLoader() {
+    document.getElementById('figma-loader').style.display = 'none';
+    iframe.style.opacity = '1';
+    setTimeout(function() {
+      const hint = document.getElementById('figma-hint');
+      if (hint) hint.style.opacity = '0';
+    }, 6000);
+  }
+
+  iframe.addEventListener('load', clearLoader, { once: true });
+  // Fallback: clear the spinner after 12 s even if the load event never fires
+  setTimeout(clearLoader, 12000);
+  iframe.src = embedSrc;
+
+  // Initialize step guide
+  renderList();
+  updateUI();
+}
+
+/* =====================================================================
+   GATE FORM — submits directly to HubSpot Forms API via fetch.
+   No SDK embed, no thank-you screen, full UI control.
+===================================================================== */
+const HS_PORTAL_ID = '4196702';
+const HS_FORM_ID   = '4a1f1f6d-d094-43e6-b545-912d31b8a646';
+
+document.getElementById('gate-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  var nameVal    = document.getElementById('gf-name').value.trim();
+  var emailVal   = document.getElementById('gf-email').value.trim();
+  var companyVal = document.getElementById('gf-company').value.trim();
+  var errEl      = document.getElementById('gf-err');
+  var btn        = document.getElementById('gf-submit');
+
+  // Validate
+  errEl.style.display = 'none';
+  if (!nameVal || !emailVal || !companyVal) {
+    errEl.textContent = 'Please fill in all fields.';
+    errEl.style.display = 'block';
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+    errEl.textContent = 'Please enter a valid email address.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Starting…';
+
+  var parts     = nameVal.split(' ');
+  var firstName = parts[0];
+  var lastName  = parts.slice(1).join(' ') || '';
+
+  // Submit to HubSpot Forms API — fire and forget, no SDK needed.
+  // The contact is created/updated in CRM in the background.
+  // objectTypeId '0-1' = Contacts (required by HubSpot's v3 API).
+  // All four fields must also be present in the form definition at
+  // app.hubspot.com/forms/4196702 — a field not on the form returns 400.
+  fetch(
+    'https://api.hsforms.com/submissions/v3/integration/submit/' +
+    HS_PORTAL_ID + '/' + HS_FORM_ID,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fields: [
+          { objectTypeId: '0-1', name: 'firstname', value: firstName },
+          { objectTypeId: '0-1', name: 'lastname',  value: lastName  },
+          { objectTypeId: '0-1', name: 'email',     value: emailVal  },
+          { objectTypeId: '0-2', name: 'organization__name', value: companyVal }
+        ],
+        context: {
+          pageUri:  window.location.href,
+          pageName: 'Ascend Interactive Demo'
+        }
+      })
+    }
+  ).then(function(res) {
+    if (!res.ok) res.text().then(function(t) { console.warn('HubSpot 400 detail:', t); });
+  }).catch(function(err) { console.warn('HubSpot fetch error:', err); });
+
+  // Also push to HubSpot tracking pixel for page-view attribution
+  try {
+    var _hsq = window._hsq = window._hsq || [];
+    _hsq.push(['identify', { email: emailVal, firstname: firstName, lastname: lastName, company: companyVal }]);
+    _hsq.push(['trackPageView']);
+  } catch(_) {}
+
+  // Launch demo immediately — no waiting on the API response
+  launchDemo(firstName);
+});
+
+// Keyboard navigation for step cards
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(cur + 1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(cur - 1);
+});
+
+// Note: Figma's prototype embed does not broadcast navigation events via postMessage,
+// so sidebar steps are advanced manually using the Next / Back buttons.
+</script>
+
+</body>
+</html>
