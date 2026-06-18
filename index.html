@@ -1039,6 +1039,19 @@ document.getElementById('gate-form').addEventListener('submit', function(e) {
     errEl.style.display = 'block';
     return;
   }
+  var FREE_DOMAINS = [
+    'gmail.com','googlemail.com','yahoo.com','yahoo.co.uk','yahoo.co.in',
+    'hotmail.com','hotmail.co.uk','outlook.com','live.com','msn.com',
+    'aol.com','icloud.com','me.com','mac.com','protonmail.com','proton.me',
+    'zoho.com','yandex.com','yandex.ru','mail.com','gmx.com','gmx.net',
+    'inbox.com','fastmail.com','hey.com','tutanota.com'
+  ];
+  var emailDomain = emailVal.split('@')[1].toLowerCase();
+  if (FREE_DOMAINS.indexOf(emailDomain) !== -1) {
+    errEl.textContent = 'Please use your work email address.';
+    errEl.style.display = 'block';
+    return;
+  }
 
   btn.disabled = true;
   btn.textContent = 'Starting…';
